@@ -341,6 +341,47 @@ public class MainActivity extends Activity {
         }
     }
 
+        @Override
+    protected void onActivityResult(
+            int requestCode, int resultCode, Intent data) {
+
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode != 100 || fileCallback == null) {
+            return;
+        }
+
+        Uri[] results = null;
+
+        if (resultCode == RESULT_OK && data != null) {
+
+            if (data.getClipData() != null) {
+
+                int count = Math.min(
+                        data.getClipData().getItemCount(), 5);
+
+                results = new Uri[count];
+
+                for (int i = 0; i < count; i++) {
+                    results[i] = data.getClipData()
+                            .getItemAt(i).getUri();
+                }
+
+            } else if (data.getData() != null) {
+
+                results = new Uri[]{data.getData()};
+            }
+        }
+
+        if (results == null) {
+            results = WebChromeClient.FileChooserParams.parseResult(
+                    resultCode, data);
+        }
+
+        fileCallback.onReceiveValue(results);
+        fileCallback = null;
+    }
+
     @Override
     public void onBackPressed() {
 
