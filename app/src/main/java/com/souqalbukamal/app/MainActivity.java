@@ -324,24 +324,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    protected void onActivityResult(
-            int requestCode, int resultCode, Intent data) {
-
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (requestCode == 100 && fileCallback != null) {
-
-            Uri[] results =
-                    WebChromeClient.FileChooserParams.parseResult(
-                            resultCode, data);
-
-            fileCallback.onReceiveValue(results);
-            fileCallback = null;
-        }
-    }
-
-        @Override
+  @Override
     protected void onActivityResult(
             int requestCode, int resultCode, Intent data) {
 
