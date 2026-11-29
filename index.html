@@ -1100,6 +1100,51 @@ $('resetPasswordForm').addEventListener('submit',async e=>{
   btn.disabled=false;
  }
 });
+ $('addModerator').addEventListener('click',async()=>{
+ if(!isAdmin)return;
+
+ const email=$('moderatorEmail').value.trim();
+ const btn=$('addModerator');
+ const output=$('moderatorMessage');
+
+ if(!email){
+  output.textContent='اكتب البريد الإلكتروني أولاً.';
+  return;
+ }
+
+ btn.disabled=true;
+ output.textContent='جاري البحث عن الحساب...';
+
+ try{
+  const {data:userId,error:findError}=await sb.rpc(
+   'find_user_id_by_email',
+   {p_email:email}
+  );
+
+  if(findError)throw findError;
+
+  if(!userId){
+   output.textContent='هذا البريد غير مسجل في الموقع.';
+   return;
+  }
+
+  const {error:addError}=await sb.rpc('manage_moderator',{
+   p_user_id:userId,
+   p_add:true
+  });
+
+  if(addError)throw addError;
+
+  output.textContent='تمت إضافة المشرف بنجاح.';
+  $('moderatorEmail').value='';
+
+ }catch(err){
+  console.error(err);
+  output.textContent=err.message||'حدث خطأ أثناء إضافة المشرف.';
+ }finally{
+  btn.disabled=false;
+ }
+});
 async function init(){
  try{
   const {data,error}=await sb.auth.getSession();
