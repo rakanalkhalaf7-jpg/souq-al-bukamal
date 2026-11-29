@@ -448,6 +448,16 @@ async function checkAdmin(){
  return data===true;
 }
 
+async function checkModerator(){
+ if(!currentUser)return false;
+ const {data,error}=await sb.rpc('is_moderator');
+ if(error){
+  console.error('Moderator check:',error);
+  return false;
+ }
+ return data===true;
+}
+
 async function loadAdminAds(){
  if(!isAdmin)return;
 
