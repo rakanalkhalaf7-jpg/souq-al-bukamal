@@ -992,6 +992,7 @@ $('adminGrid').addEventListener('click',async e=>{
  if(!ad)return;
 
  if(action==='admin-edit'){
+  if(!isAdmin)return;
   startEdit(ad,true);
   return;
  }
@@ -1000,19 +1001,40 @@ $('adminGrid').addEventListener('click',async e=>{
   if(action==='admin-delete'){
    if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً؟'))return;
 
-   const {error}=await sb.from('ads').delete().eq('id',id);
-   if(error)throw error;
+   let result;
 
+   if(isAdmin){
+    result=await sb.from('ads').delete().eq('id',id);
+   }else if(isModerator){
+    result=await sb.rpc('moderator_delete_ad',{p_ad_id:Number(id)});
+   }else{
+    throw new Error('غير مصرح لك');
+   }
+
+   if(result.error)throw result.error;
    message('تم حذف الإعلان نهائياً.');
   }
 
   if(action==='approve'||action==='hide'||action==='reject'){
+   if(action==='hide'&&!isAdmin)return;
+
    const status=action==='approve'?'active':
     action==='hide'?'hidden':'rejected';
 
-   const {error}=await sb.from('ads').update({status}).eq('id',id);
-   if(error)throw error;
+   let result;
 
+   if(isAdmin){
+    result=await sb.from('ads').update({status}).eq('id',id);
+   }else if(isModerator){
+    result=await sb.rpc('moderator_set_ad_status',{
+     p_ad_id:Number(id),
+     p_status:status
+    });
+   }else{
+    throw new Error('غير مصرح لك');
+   }
+
+   if(result.error)throw result.error;
    message('تم تحديث حالة الإعلان: '+statusName(status));
   }
 
