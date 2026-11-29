@@ -1148,6 +1148,59 @@ $('resetPasswordForm').addEventListener('submit',async e=>{
   btn.disabled=false;
  }
 });
+ async function loadModerators(){
+ if(!isAdmin)return;
+
+ const list=$('moderatorsList');
+ list.textContent='جاري تحميل القائمة...';
+
+ try{
+  const {data,error}=await sb.rpc('list_moderators');
+  if(error)throw error;
+
+  if(!data||!data.length){
+   list.textContent='لا يوجد مشرفون حالياً.';
+   return;
+  }
+
+  list.innerHTML=data.map(m=>`
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:8px">
+    <span>${esc(m.email)}</span>
+    <button class="btn red" data-remove-moderator="${esc(m.user_id)}">إزالة</button>
+   </div>
+  `).join('');
+
+ }catch(err){
+  console.error(err);
+  list.textContent='تعذر تحميل قائمة المشرفين.';
+ }
+}
+
+$('moderatorsList').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-remove-moderator]');
+ if(!btn||!isAdmin)return;
+
+ if(!confirm('هل تريد إزالة صلاحية هذا المشرف؟'))return;
+
+ btn.disabled=true;
+
+ try{
+  const {error}=await sb.rpc('manage_moderator',{
+   p_user_id:btn.dataset.removeModerator,
+   p_add:false
+  });
+
+  if(error)throw error;
+
+  message('تمت إزالة صلاحية المشرف بنجاح.');
+  await loadModerators();
+
+ }catch(err){
+  console.error(err);
+  message(err.message||'تعذرت إزالة المشرف.','err');
+  btn.disabled=false;
+ }
+});
 async function init(){
  try{
   const {data,error}=await sb.auth.getSession();
