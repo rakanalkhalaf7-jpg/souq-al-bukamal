@@ -541,6 +541,7 @@ $('adminTabs').querySelector('[data-admin-filter="hidden"]').classList.toggle('h
  $('accountEmail').textContent=currentUser?currentUser.email:'';
  $('adminNotice').classList.toggle('hidden',!isAdmin);
 $('moderatorManagement').classList.toggle('hidden',!isAdmin);
+ if(isAdmin)await loadModerators();
  if(!currentUser){
   isModerator=false;
   $('myAdsBox').classList.add('hidden');
