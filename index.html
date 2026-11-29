@@ -388,6 +388,12 @@ function adCard(ad,mode='public'){
    <button class="soft" data-action="admin-edit" data-id="${esc(ad.id)}">تعديل</button>
    <button class="red" data-action="admin-delete" data-id="${esc(ad.id)}">حذف نهائي</button>
   </div>`;
+ }else if(mode==='moderator'){
+  buttons=`<div class="actions">
+   ${ad.status!=='active'?`<button class="green" data-action="approve" data-id="${esc(ad.id)}">موافقة ونشر</button>`:''}
+   ${ad.status!=='rejected'?`<button class="red" data-action="reject" data-id="${esc(ad.id)}">رفض</button>`:''}
+   <button class="red" data-action="admin-delete" data-id="${esc(ad.id)}">حذف نهائي</button>
+  </div>`;
  }else if(mode==='mine'){
   buttons=`<div class="actions">
    <button class="soft" data-action="my-edit" data-id="${esc(ad.id)}">تعديل إعلاني</button>
