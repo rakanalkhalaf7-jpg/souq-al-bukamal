@@ -465,7 +465,7 @@ async function checkModerator(){
 }
 
 async function loadAdminAds(){
- if(!isAdmin)return;
+ if(!isAdmin&&!isModerator)return;
 
  $('adminGrid').innerHTML='<div class="empty">جاري تحميل الإعلانات...</div>';
 
@@ -474,7 +474,7 @@ async function loadAdminAds(){
   .order('created_at',{ascending:false});
 
  if(error){
-  $('adminGrid').innerHTML='<div class="empty">تعذر تحميل لوحة الإدارة. تحقق من صلاحيات المدير.</div>';
+  $('adminGrid').innerHTML='<div class="empty">تعذر تحميل الإعلانات. تحقق من الصلاحيات.</div>';
   console.error(error);
   return;
  }
@@ -485,8 +485,10 @@ async function loadAdminAds(){
   ?allAdminAds
   :allAdminAds.filter(a=>a.status===adminFilter);
 
+ const cardMode=isAdmin?'admin':'moderator';
+
  $('adminGrid').innerHTML=filtered.length
-  ?filtered.map(a=>adCard(a,'admin')).join('')
+  ?filtered.map(a=>adCard(a,cardMode)).join('')
   :'<div class="empty">لا توجد إعلانات في هذا القسم.</div>';
 }
 
