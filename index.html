@@ -889,7 +889,7 @@ const payload={
   await loadPublicAds();
   await loadMyAds();
 
-  if(isAdmin)await loadAdminAds();
+if(isAdmin||isModerator)await loadAdminAds();
 
  }catch(err){
   console.error(err);
