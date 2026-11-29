@@ -514,15 +514,17 @@ async function loadMyAds(){
 async function refreshAuth(session){
  currentUser=session?.user||null;
  isAdmin=await checkAdmin();
+ isModerator=await checkModerator();
 
  $('loginTop').classList.toggle('hidden',!!currentUser);
  $('accountTop').classList.toggle('hidden',!currentUser);
  $('accountBox').classList.toggle('hidden',!currentUser);
- $('adminBox').classList.toggle('hidden',!isAdmin);
+ $('adminBox').classList.toggle('hidden',!(isAdmin||isModerator));
  $('accountEmail').textContent=currentUser?currentUser.email:'';
  $('adminNotice').classList.toggle('hidden',!isAdmin);
 
  if(!currentUser){
+  isModerator=false;
   $('myAdsBox').classList.add('hidden');
   $('accountBox').classList.add('hidden');
   $('adFormBox').classList.add('hidden');
@@ -536,7 +538,7 @@ async function refreshAuth(session){
 
  if(currentUser){
   await loadMyAds();
-  if(isAdmin)await loadAdminAds();
+  if(isAdmin||isModerator)await loadAdminAds();
  }
 }
  function changeGallery(button,direction){
