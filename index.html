@@ -537,7 +537,7 @@ async function refreshAuth(session){
 $('adminTabs').querySelector('[data-admin-filter="hidden"]').classList.toggle('hidden',!isAdmin);
  $('accountEmail').textContent=currentUser?currentUser.email:'';
  $('adminNotice').classList.toggle('hidden',!isAdmin);
-
+$('moderatorManagement').classList.toggle('hidden',!isAdmin);
  if(!currentUser){
   isModerator=false;
   $('myAdsBox').classList.add('hidden');
