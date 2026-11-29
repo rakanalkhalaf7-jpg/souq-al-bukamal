@@ -1140,6 +1140,7 @@ $('resetPasswordForm').addEventListener('submit',async e=>{
   if(addError)throw addError;
 
   output.textContent='تمت إضافة المشرف بنجاح.';
+  await loadModerators();
   $('moderatorEmail').value='';
 
  }catch(err){
