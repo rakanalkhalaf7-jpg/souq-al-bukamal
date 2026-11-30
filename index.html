@@ -1229,6 +1229,8 @@ async function init(){
 
  }catch(err){
   console.error('Initialization error:',err);
+  $('adsGrid').innerHTML=
+   '<div class="empty">خطأ التشغيل: '+esc(err.message)+'</div>';
   message('حدث خطأ أثناء تشغيل الموقع. يرجى تحديث الصفحة.','err');
  }
 }
