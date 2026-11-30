@@ -440,11 +440,12 @@ async function loadPublicAds(){
 
  const {data,error}=await q;
 
- if(error){
-  $('adsGrid').innerHTML='<div class="empty">تعذر تحميل الإعلانات حالياً.</div>';
+if(error){
+  $('adsGrid').innerHTML=
+   '<div class="empty">خطأ: '+esc(error.message)+'</div>';
   console.error(error);
   return;
- }
+}
 
  $('count').textContent=(data?.length||0)+' إعلان';
  $('adsGrid').innerHTML=data?.length
