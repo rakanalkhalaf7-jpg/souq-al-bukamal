@@ -1233,7 +1233,10 @@ async function init(){
  }
 }
 
-init();
+init().catch(err=>{
+ document.getElementById('adsGrid').innerHTML=
+ '<div class="empty">خطأ التشغيل: '+String(err.message)+'</div>';
+});
 </script>
  <a href="https://wa.me/963930764377"
 target="_blank"
