@@ -554,7 +554,8 @@ $('moderatorManagement').classList.toggle('hidden',!isAdmin);
   allAdminAds=[];
  }
 
- await loadPublicAds();
+ $('adsGrid').innerHTML='<div class="empty">تم تشغيل تحديث الإعلانات</div>';
+await loadPublicAds();
 
  if(currentUser){
   await loadMyAds();
