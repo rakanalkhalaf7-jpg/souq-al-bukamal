@@ -587,23 +587,34 @@ await loadPublicAds();
  const gallery=button.closest('[data-gallery]');
  if(!gallery)return;
 
- let images=[];
+ let media=[];
  try{
-  images=JSON.parse(gallery.dataset.images||'[]');
+  media=JSON.parse(gallery.dataset.media||'[]');
  }catch(e){return;}
 
- if(images.length<2)return;
+ if(media.length<2)return;
 
  let index=Number(gallery.dataset.index||0);
- index=(index+direction+images.length)%images.length;
+ index=(index+direction+media.length)%media.length;
 
  gallery.dataset.index=index;
 
- const img=gallery.querySelector('img');
- img.src=images[index];
+ const item=media[index];
+ const container=gallery.querySelector('.gallery-media');
+ if(!container)return;
+
+ if(item.type==='video'){
+  container.innerHTML=`
+   <video controls playsinline preload="metadata">
+    <source src="${esc(item.url)}" type="video/mp4">
+   </video>`;
+ }else{
+  container.innerHTML=`
+   <img src="${esc(item.url)}" alt="" loading="lazy" data-viewer>`;
+ }
 
  const count=gallery.querySelector('.gallery-count');
- if(count)count.textContent=`${index+1} / ${images.length}`;
+ if(count)count.textContent=`${index+1} / ${media.length}`;
 }
 
 document.addEventListener('click',function(e){
