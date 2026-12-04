@@ -233,8 +233,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 12px}
    <div class="field">
     <label>صورة السلعة (اختياري)</label>
     <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-    <p class="note">JPG أو PNG أو WebP، الحد الأقصى 5 ميغابايت.</p>
+    <p class="note">JPG أو PNG أو WebP، الحد الأقصى 5 ميغابايت للصورة، حتى 5 صور.</p>
     <p class="note" id="imageHint"></p>
+
+    <label for="videoFile">فيديو السلعة (اختياري)</label>
+    <input id="videoFile" type="file" accept="video/mp4">
+    <p class="note">فيديو واحد بصيغة MP4، مدته حتى 30 ثانية، وحجمه الأقصى 50 ميغابايت.</p>
+    <p class="note" id="videoHint"></p>
    </div>
    <button class="btn green" id="submitAd" type="submit">إرسال الإعلان للمراجعة</button>
    <button class="btn gray hidden" id="cancelEdit" type="button">إلغاء التعديل</button>
