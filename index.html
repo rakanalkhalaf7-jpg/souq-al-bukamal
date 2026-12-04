@@ -892,7 +892,7 @@ async function uploadVideo(file){
 
  await validateVideoFile(file);
 
- const path=\`\${currentUser.id}/\${Date.now()}-\${Math.random().toString(36).slice(2)}.mp4\`;
+ const path=`${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.mp4`;
 
  const {error}=await sb.storage.from(BUCKET).upload(path,file,{
   contentType:'video/mp4',
