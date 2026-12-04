@@ -360,33 +360,48 @@ function phoneLink(phone){
 }
 
 function adCard(ad,mode='public'){
- let images=[];
+ 
+let images=[];
 
- try{
-  const saved=ad.image_urls;
-  images=Array.isArray(saved)
-   ? saved
-   : (saved ? JSON.parse(saved) : []);
- }catch(e){
-  images=[];
- }
+try{
+ const saved=ad.image_urls;
+ images=Array.isArray(saved)
+  ? saved
+  : (saved ? JSON.parse(saved) : []);
+}catch(e){
+ images=[];
+}
 
- if(!images.length && ad.image_url){
-  images=[ad.image_url];
- }
+if(!images.length && ad.image_url){
+ images=[ad.image_url];
+}
 
- images=images.filter(Boolean).slice(0,5);
+images=images.filter(Boolean).slice(0,5);
 
- const gallery=images.length
-  ? `<div class="gallery" data-gallery data-images="${esc(JSON.stringify(images))}">
-      <img src="${esc(images[0])}" alt="${esc(ad.title)}" loading="lazy" data-viewer>
-      ${images.length>1?`
+const media=[
+ ...images.map(url=>({type:'image',url})),
+ ...(ad.video_url?[{type:'video',url:ad.video_url}]:[])
+];
+
+const firstMedia=media.length
+ ? media[0].type==='video'
+  ? `<video controls playsinline preload="metadata">
+      <source src="${esc(media[0].url)}" type="video/mp4">
+     </video>`
+  : `<img src="${esc(media[0].url)}" alt="${esc(ad.title)}" loading="lazy" data-viewer>`
+ : '';
+
+const gallery=media.length
+ ? `<div class="gallery" data-gallery data-media="${esc(JSON.stringify(media))}">
+      <div class="gallery-media">${firstMedia}</div>
+      ${media.length>1?`
        <button class="gallery-nav gallery-prev" data-gallery-prev type="button">›</button>
        <button class="gallery-nav gallery-next" data-gallery-next type="button">‹</button>
-       <span class="gallery-count">1 / ${images.length}</span>
+       <span class="gallery-count">1 / ${media.length}</span>
       `:''}
      </div>`
-  : `<div class="noimage">📦</div>`;
+ : `<div class="noimage">📦</div>`;
+
 
  const status=mode!=='public'
   ? `<span class="status ${statusClass(ad.status)}">${statusName(ad.status)}</span>`
