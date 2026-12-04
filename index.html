@@ -1444,7 +1444,85 @@ style="position:fixed;bottom:20px;left:20px;background:#25D366;color:white;paddi
 </div>
 
 <script>
-function closeImageViewer(){
+// التحكم بالقائمة الجانبية
+const sideMenu = document.getElementById('sideMenu');
+const menuOverlay = document.getElementById('menuOverlay');
+
+function openSideMenu(){
+ sideMenu.classList.add('active');
+ menuOverlay.classList.add('active');
+}
+
+function closeSideMenu(){
+ sideMenu.classList.remove('active');
+ menuOverlay.classList.remove('active');
+}
+
+document.getElementById('menuOpen').addEventListener('click',openSideMenu);
+document.getElementById('menuClose').addEventListener('click',closeSideMenu);
+menuOverlay.addEventListener('click',closeSideMenu);
+
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape')closeSideMenu();
+});
+
+// ربط أزرار القائمة بالأزرار الأصلية
+const menuLinks = {
+ menuAdd:'addTop',
+ menuLogin:'loginTop',
+ menuAccount:'accountTop',
+ menuMyAds:'myAdsBtn'
+};
+
+Object.entries(menuLinks).forEach(([menuId,targetId])=>{
+ const menuButton=document.getElementById(menuId);
+ menuButton.addEventListener('click',()=>{
+  closeSideMenu();
+  const target=document.getElementById(targetId);
+  if(target)target.click();
+ });
+});
+
+// الرئيسية
+document.getElementById('menuHome').addEventListener('click',()=>{
+ closeSideMenu();
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// الأقسام
+document.getElementById('menuCategories').addEventListener('click',()=>{
+ closeSideMenu();
+ const target=document.getElementById('filters') ||
+              document.getElementById('adsGrid');
+ if(target)target.scrollIntoView({behavior:'smooth'});
+});
+
+// فتح القائمة بالسحب من حافة الشاشة اليمنى
+let menuTouchStartX=0;
+let menuTouchStartY=0;
+
+document.addEventListener('touchstart',function(e){
+ menuTouchStartX=e.touches[0].clientX;
+ menuTouchStartY=e.touches[0].clientY;
+},{passive:true});
+
+document.addEventListener('touchend',function(e){
+ const endX=e.changedTouches[0].clientX;
+ const endY=e.changedTouches[0].clientY;
+ const diffX=endX-menuTouchStartX;
+ const diffY=Math.abs(endY-menuTouchStartY);
+
+ if(diffY>70)return;
+
+ if(menuTouchStartX>window.innerWidth-35 && diffX<-70){
+  openSideMenu();
+ }
+
+ if(sideMenu.classList.contains('active') && diffX>70){
+  closeSideMenu();
+ }
+},{passive:true});
+ function closeImageViewer(){
  document.getElementById('imageViewer').classList.add('hidden');
  document.getElementById('imageViewerImg').src='';
 }
