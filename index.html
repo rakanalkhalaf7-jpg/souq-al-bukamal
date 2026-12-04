@@ -821,6 +821,58 @@ async function uploadImages(files){
  return urls;
 }
 
+async function validateVideoFile(file){
+ if(!file)return;
+
+ if(file.type!=='video/mp4')
+  throw new Error('يجب اختيار فيديو بصيغة MP4 فقط.');
+
+ if(file.size>50*1024*1024)
+  throw new Error('حجم الفيديو يتجاوز الحد المسموح وهو 50 ميغابايت.');
+
+ const url=URL.createObjectURL(file);
+
+ try{
+  const duration=await new Promise((resolve,reject)=>{
+   const video=document.createElement('video');
+   video.preload='metadata';
+   video.onloadedmetadata=()=>{
+    resolve(video.duration);
+   };
+   video.onerror=()=>{
+    reject(new Error('تعذر قراءة مدة الفيديو.'));
+   };
+   video.src=url;
+  });
+
+  if(!Number.isFinite(duration)||duration<=0)
+   throw new Error('مدة الفيديو غير صالحة.');
+
+  if(duration>30)
+   throw new Error('مدة الفيديو يجب ألا تتجاوز 30 ثانية.');
+ }finally{
+  URL.revokeObjectURL(url);
+ }
+}
+
+async function uploadVideo(file){
+ if(!file)return null;
+
+ await validateVideoFile(file);
+
+ const path=\`\${currentUser.id}/\${Date.now()}-\${Math.random().toString(36).slice(2)}.mp4\`;
+
+ const {error}=await sb.storage.from(BUCKET).upload(path,file,{
+  contentType:'video/mp4',
+  upsert:false
+ });
+
+ if(error)throw error;
+
+ const {data}=sb.storage.from(BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
 $('adForm').addEventListener('submit',async e=>{
  e.preventDefault();
  clearMessage();
