@@ -661,6 +661,10 @@ function startEdit(ad,asAdmin=false){
  $('phone').value=ad.phone||'';
  $('description').value=ad.description||'';
  $('imageFile').value='';
+$('videoFile').value='';
+$('videoHint').textContent=ad.video_url
+ ?'يوجد فيديو حالي. إذا لم تختر فيديو جديداً سيبقى كما هو.'
+ :'';
  $('imageHint').textContent=ad.image_url?'توجد صورة حالية. إذا لم تختر صورة جديدة ستبقى الصورة الحالية.':'';
  $('adFormTitle').textContent='تعديل الإعلان';
  $('submitAd').textContent=asAdmin?'حفظ التعديلات':'حفظ التعديلات وإرسال للمراجعة';
