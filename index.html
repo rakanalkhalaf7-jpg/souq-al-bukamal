@@ -889,7 +889,11 @@ $('adForm').addEventListener('submit',async e=>{
 
  try{
   const files=Array.from($('imageFile').files);
+const videoFile=$('videoFile').files[0]||null;
 
+if(videoFile){
+ await validateVideoFile(videoFile);
+}
 if(files.length>5)
  throw new Error('مسموح اختيار 5 صور فقط.');
 
