@@ -1448,6 +1448,11 @@ style="position:fixed;bottom:20px;left:20px;background:#25D366;color:white;paddi
 const sideMenu = document.getElementById('sideMenu');
 const menuOverlay = document.getElementById('menuOverlay');
 
+function openSideMenu(){
+ sideMenu.classList.add('active');
+ menuOverlay.classList.add('active');
+}
+ 
 function closeSideMenu(){
  sideMenu.classList.remove('active');
  menuOverlay.classList.remove('active');
