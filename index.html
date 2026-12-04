@@ -920,7 +920,11 @@ if(files.length){
  image_urls=await uploadImages(files);
  image_url=image_urls[0]||null;
 }
+let video_url=editingAd?.video_url||null;
 
+if(videoFile){
+ video_url=await uploadVideo(videoFile);
+}
 const payload={
  title:$('title').value.trim(),
  category:$('category').value,
