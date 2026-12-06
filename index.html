@@ -41,6 +41,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--g2)}
 .sectionhead h2{font-size:19px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}
+
+/* بطاقات VIP الذهبية */
+.vip-section{background:linear-gradient(135deg,#fff9e8,#fffdf7);border:1px solid #e8c66b;border-radius:20px;padding:14px;margin:18px 0 24px;box-shadow:0 5px 18px #b8862020}
+.vip-heading{display:flex;align-items:center;gap:9px;color:#8a6413}
+.vip-heading h2{margin:0;font-size:20px}
+.vip-card{border:2px solid #d6ad45;background:linear-gradient(160deg,#fffdf5,#fff7df);box-shadow:0 5px 18px #b8862026}
+.vip-card .cardbody{background:linear-gradient(160deg,#fffdf8,#fff8e6)}
+.vip-card h3{color:#76520c}
+.vip-card .price{color:#9a6b0c}
+.vip-ribbon{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(110deg,#8e6410,#e6c45f,#a87916);color:#fff;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:9px;box-shadow:0 2px 7px #9a741d35}
+.vip-empty{background:#fffdf6;border:1px dashed #dfc477;color:#8a7444}
 .card img{width:100%;height:175px;object-fit:cover;background:#edf1ed}
 .noimage{height:130px;display:grid;place-items:center;background:#edf2ed;font-size:42px}
 .cardbody{padding:13px}
@@ -265,6 +276,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 12px}
   <button class="chip" data-category="مستلزمات أخرى">أخرى</button>
  </div>
 
+ <section class="vip-section" id="vipSection">
+  <div class="sectionhead">
+   <div class="vip-heading"><span style="font-size:25px">👑</span><h2>إعلانات VIP المميزة</h2></div>
+   <span class="note" id="vipCount"></span>
+  </div>
+  <div id="vipAdsGrid" class="grid">
+   <div class="empty vip-empty">لا توجد إعلانات VIP حالياً.</div>
+  </div>
+ </section>
+
  <section>
   <div class="sectionhead">
    <h2>أحدث الإعلانات</h2>
@@ -359,6 +380,10 @@ function phoneLink(phone){
  return 'https://wa.me/'+p.replace(/\D/g,'');
 }
 
+function isVipActive(ad){
+ return ad?.is_vip===true && !!ad.vip_until && new Date(ad.vip_until).getTime()>Date.now();
+}
+
 function adCard(ad,mode='public'){
  
 let images=[];
@@ -415,6 +440,7 @@ const gallery=media.length
    ${ad.status!=='hidden'?`<button class="gray" data-action="hide" data-id="${esc(ad.id)}">إخفاء</button>`:''}
    ${ad.status!=='rejected'?`<button class="red" data-action="reject" data-id="${esc(ad.id)}">رفض</button>`:''}
    <button class="soft" data-action="admin-edit" data-id="${esc(ad.id)}">تعديل</button>
+   ${isVipActive(ad)?`<button style="background:#fff0c2;color:#76520c" data-action="vip-remove" data-id="${esc(ad.id)}">إلغاء VIP</button>`:`<button style="background:linear-gradient(110deg,#8e6410,#e6c45f);color:white" data-action="vip-set" data-id="${esc(ad.id)}">👑 تمييز VIP</button>`}
    <button class="red" data-action="admin-delete" data-id="${esc(ad.id)}">حذف نهائي</button>
   </div>`;
  }else if(mode==='moderator'){
@@ -434,9 +460,11 @@ const gallery=media.length
   </div>`;
  }
 
- return `<article class="card">
+ const vip=isVipActive(ad);
+ return `<article class="card ${mode==='public'&&vip?'vip-card':''}">
   ${gallery}
   <div class="cardbody">
+   ${mode==='public'&&vip?'<div class="vip-ribbon">👑 إعلان VIP مميز</div>':''}
    <h3>${esc(ad.title)}</h3>
    <div class="meta">${esc(ad.category||'')} · ${esc(ad.city||'البوكمال')} · ${dateText(ad.created_at)}</div>
    <div class="price">${esc(ad.price||'السعر عند التواصل')}</div>
@@ -468,10 +496,17 @@ if(error){
   return;
 }
 
- $('count').textContent=(data?.length||0)+' إعلان';
- $('adsGrid').innerHTML=data?.length
-  ?data.map(a=>adCard(a,'public')).join('')
-  :'<div class="empty">لا يوجد إعلانات منشورة بهذا القسم حالياً.</div>';
+ const activeAds=data||[];
+ const vipAds=activeAds.filter(isVipActive);
+ const regularAds=activeAds.filter(a=>!isVipActive(a));
+ $('vipCount').textContent=vipAds.length+' إعلان';
+ $('vipAdsGrid').innerHTML=vipAds.length
+  ?vipAds.map(a=>adCard(a,'public')).join('')
+  :'<div class="empty vip-empty">👑 لا توجد إعلانات VIP حالياً.</div>';
+ $('count').textContent=regularAds.length+' إعلان';
+ $('adsGrid').innerHTML=regularAds.length
+  ?regularAds.map(a=>adCard(a,'public')).join('')
+  :'<div class="empty">لا توجد إعلانات عادية منشورة بهذا القسم حالياً.</div>';
 }
 
 async function checkAdmin(){
@@ -1110,6 +1145,27 @@ $('adminGrid').addEventListener('click',async e=>{
  }
 
  try{
+  if(action==='vip-set'){
+   if(!isAdmin)throw new Error('تفعيل VIP متاح لمدير السوق فقط.');
+   const choice=prompt('اختر مدة VIP بكتابة رقم الأيام: 7 أو 15 أو 30','7');
+   if(choice===null)return;
+   const days=Number(choice.trim());
+   if(![7,15,30].includes(days))throw new Error('اختر 7 أو 15 أو 30 يوماً فقط.');
+   b.disabled=true;
+   const {error}=await sb.rpc('set_ad_vip',{p_ad_id:String(id),p_days:days});
+   if(error)throw error;
+   message('تم تمييز الإعلان VIP لمدة '+days+' يوماً.');
+  }
+
+  if(action==='vip-remove'){
+   if(!isAdmin)throw new Error('إلغاء VIP متاح لمدير السوق فقط.');
+   if(!confirm('هل تريد إلغاء تمييز VIP لهذا الإعلان؟'))return;
+   b.disabled=true;
+   const {error}=await sb.from('ads').update({is_vip:false,vip_until:null}).eq('id',id);
+   if(error)throw error;
+   message('تم إلغاء تمييز VIP.');
+  }
+
   if(action==='admin-delete'){
    if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً؟'))return;
 
@@ -1333,6 +1389,11 @@ async function init(){
   message('حدث خطأ أثناء تشغيل الموقع. يرجى تحديث الصفحة.','err');
  }
 }
+
+// تحديث العرض دورياً حتى تختفي شارة VIP تلقائياً عند انتهاء المدة.
+setInterval(()=>{
+ if(document.visibilityState==='visible')loadPublicAds();
+},60000);
 
 init().catch(err=>{
  document.getElementById('adsGrid').innerHTML=
