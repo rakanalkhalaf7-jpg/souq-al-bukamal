@@ -98,6 +98,99 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 12px}
 .image-viewer{position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;padding:15px}
 .image-viewer img{max-width:100%;max-height:90vh;object-fit:contain}
 .image-viewer-close{position:absolute;top:15px;left:15px;background:white;border:0;border-radius:50%;width:40px;height:40px;font-size:24px}
+
+/* تحسين حجم بطاقات الإعلانات */
+.gallery {
+  height: 155px;
+}
+
+.cardbody {
+  padding: 9px;
+}
+
+.card h3 {
+  font-size: 14px;
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+
+.card .price {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.card .meta {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.card .desc {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 5px 0;
+}
+
+.card .actions {
+  margin-top: 8px;
+  gap: 5px;
+}
+
+.card .actions button,
+.card .actions a {
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.vip-ribbon {
+  padding: 5px 9px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 520px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .gallery {
+    height: 125px;
+  }
+
+  .card img {
+    height: 100%;
+  }
+
+  .cardbody {
+    padding: 8px;
+  }
+
+  .card h3 {
+    font-size: 13px;
+  }
+
+  .card .price {
+    font-size: 13px;
+  }
+
+  .card .desc {
+    font-size: 11px;
+  }
+
+  .card .actions button,
+  .card .actions a {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .vip-section {
+    padding: 9px;
+  }
+
+  .vip-heading h2 {
+    font-size: 17px;
+  }
+}
+ 
 </style>
 </head>
 <body>
